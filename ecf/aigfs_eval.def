@@ -1,0 +1,1143 @@
+extern /prod/primary/00/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000
+extern /prod/primary/06/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000
+extern /prod/primary/12/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000
+extern /prod/primary/18/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000
+
+suite prod
+family primary
+
+family 00
+
+  family aigfs
+    defstatus complete
+    edit PROJ 'AIGFS'
+    edit PACKAGEHOME '/lfs/h1/ops/%ENVIR%/packages/aigfs.%aigfs_ver%'
+    edit EVAL 'YES'
+    family v1.0
+      task jaigfs_cleanup
+        trigger :TIME >= 0305 and :TIME < 0905
+      family forecast
+        task jaigfs_prep
+          trigger ../jaigfs_cleanup == complete and /prod/primary/00/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000 == active or /prod/primary/00/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000 == complete
+        task jaigfs_forecast
+          trigger jaigfs_prep == complete
+          event release_f000
+          event release_f006
+          event release_f012
+          event release_f018
+          event release_f024
+          event release_f030
+          event release_f036
+          event release_f042
+          event release_f048
+          event release_f054
+          event release_f060
+          event release_f066
+          event release_f072
+          event release_f078
+          event release_f084
+          event release_f090
+          event release_f096
+          event release_f102
+          event release_f108
+          event release_f114
+          event release_f120
+          event release_f126
+          event release_f132
+          event release_f138
+          event release_f144
+          event release_f150
+          event release_f156
+          event release_f162
+          event release_f168
+          event release_f174
+          event release_f180
+          event release_f186
+          event release_f192
+          event release_f198
+          event release_f204
+          event release_f210
+          event release_f216
+          event release_f222
+          event release_f228
+          event release_f234
+          event release_f240
+          event release_f246
+          event release_f252
+          event release_f258
+          event release_f264
+          event release_f270
+          event release_f276
+          event release_f282
+          event release_f288
+          event release_f294
+          event release_f300
+          event release_f306
+          event release_f312
+          event release_f318
+          event release_f324
+          event release_f330
+          event release_f336
+          event release_f342
+          event release_f348
+          event release_f354
+          event release_f360
+          event release_f366
+          event release_f372
+          event release_f378
+          event release_f384
+
+        family post
+          task jaigfs_post_f000
+            trigger ../jaigfs_forecast:release_f000
+            edit FHR '000'
+          task jaigfs_post_f006
+            trigger ../jaigfs_forecast:release_f006
+            edit FHR '006'
+          task jaigfs_post_f012
+            trigger ../jaigfs_forecast:release_f012
+            edit FHR '012'
+          task jaigfs_post_f018
+            trigger ../jaigfs_forecast:release_f018
+            edit FHR '018'
+          task jaigfs_post_f024
+            trigger ../jaigfs_forecast:release_f024
+            edit FHR '024'
+          task jaigfs_post_f030
+            trigger ../jaigfs_forecast:release_f030
+            edit FHR '030'
+          task jaigfs_post_f036
+            trigger ../jaigfs_forecast:release_f036
+            edit FHR '036'
+          task jaigfs_post_f042
+            trigger ../jaigfs_forecast:release_f042
+            edit FHR '042'
+          task jaigfs_post_f048
+            trigger ../jaigfs_forecast:release_f048
+            edit FHR '048'
+          task jaigfs_post_f054
+            trigger ../jaigfs_forecast:release_f054
+            edit FHR '054'
+          task jaigfs_post_f060
+            trigger ../jaigfs_forecast:release_f060
+            edit FHR '060'
+          task jaigfs_post_f066
+            trigger ../jaigfs_forecast:release_f066
+            edit FHR '066'
+          task jaigfs_post_f072
+            trigger ../jaigfs_forecast:release_f072
+            edit FHR '072'
+          task jaigfs_post_f078
+            trigger ../jaigfs_forecast:release_f078
+            edit FHR '078'
+          task jaigfs_post_f084
+            trigger ../jaigfs_forecast:release_f084
+            edit FHR '084'
+          task jaigfs_post_f090
+            trigger ../jaigfs_forecast:release_f090
+            edit FHR '090'
+          task jaigfs_post_f096
+            trigger ../jaigfs_forecast:release_f096
+            edit FHR '096'
+          task jaigfs_post_f102
+            trigger ../jaigfs_forecast:release_f102
+            edit FHR '102'
+          task jaigfs_post_f108
+            trigger ../jaigfs_forecast:release_f108
+            edit FHR '108'
+          task jaigfs_post_f114
+            trigger ../jaigfs_forecast:release_f114
+            edit FHR '114'
+          task jaigfs_post_f120
+            trigger ../jaigfs_forecast:release_f120
+            edit FHR '120'
+          task jaigfs_post_f126
+            trigger ../jaigfs_forecast:release_f126
+            edit FHR '126'
+          task jaigfs_post_f132
+            trigger ../jaigfs_forecast:release_f132
+            edit FHR '132'
+          task jaigfs_post_f138
+            trigger ../jaigfs_forecast:release_f138
+            edit FHR '138'
+          task jaigfs_post_f144
+            trigger ../jaigfs_forecast:release_f144
+            edit FHR '144'
+          task jaigfs_post_f150
+            trigger ../jaigfs_forecast:release_f150
+            edit FHR '150'
+          task jaigfs_post_f156
+            trigger ../jaigfs_forecast:release_f156
+            edit FHR '156'
+          task jaigfs_post_f162
+            trigger ../jaigfs_forecast:release_f162
+            edit FHR '162'
+          task jaigfs_post_f168
+            trigger ../jaigfs_forecast:release_f168
+            edit FHR '168'
+          task jaigfs_post_f174
+            trigger ../jaigfs_forecast:release_f174
+            edit FHR '174'
+          task jaigfs_post_f180
+            trigger ../jaigfs_forecast:release_f180
+            edit FHR '180'
+          task jaigfs_post_f186
+            trigger ../jaigfs_forecast:release_f186
+            edit FHR '186'
+          task jaigfs_post_f192
+            trigger ../jaigfs_forecast:release_f192
+            edit FHR '192'
+          task jaigfs_post_f198
+            trigger ../jaigfs_forecast:release_f198
+            edit FHR '198'
+          task jaigfs_post_f204
+            trigger ../jaigfs_forecast:release_f204
+            edit FHR '204'
+          task jaigfs_post_f210
+            trigger ../jaigfs_forecast:release_f210
+            edit FHR '210'
+          task jaigfs_post_f216
+            trigger ../jaigfs_forecast:release_f216
+            edit FHR '216'
+          task jaigfs_post_f222
+            trigger ../jaigfs_forecast:release_f222
+            edit FHR '222'
+          task jaigfs_post_f228
+            trigger ../jaigfs_forecast:release_f228
+            edit FHR '228'
+          task jaigfs_post_f234
+            trigger ../jaigfs_forecast:release_f234
+            edit FHR '234'
+          task jaigfs_post_f240
+            trigger ../jaigfs_forecast:release_f240
+            edit FHR '240'
+          task jaigfs_post_f246
+            trigger ../jaigfs_forecast:release_f246
+            edit FHR '246'
+          task jaigfs_post_f252
+            trigger ../jaigfs_forecast:release_f252
+            edit FHR '252'
+          task jaigfs_post_f258
+            trigger ../jaigfs_forecast:release_f258
+            edit FHR '258'
+          task jaigfs_post_f264
+            trigger ../jaigfs_forecast:release_f264
+            edit FHR '264'
+          task jaigfs_post_f270
+            trigger ../jaigfs_forecast:release_f270
+            edit FHR '270'
+          task jaigfs_post_f276
+            trigger ../jaigfs_forecast:release_f276
+            edit FHR '276'
+          task jaigfs_post_f282
+            trigger ../jaigfs_forecast:release_f282
+            edit FHR '282'
+          task jaigfs_post_f288
+            trigger ../jaigfs_forecast:release_f288
+            edit FHR '288'
+          task jaigfs_post_f294
+            trigger ../jaigfs_forecast:release_f294
+            edit FHR '294'
+          task jaigfs_post_f300
+            trigger ../jaigfs_forecast:release_f300
+            edit FHR '300'
+          task jaigfs_post_f306
+            trigger ../jaigfs_forecast:release_f306
+            edit FHR '306'
+          task jaigfs_post_f312
+            trigger ../jaigfs_forecast:release_f312
+            edit FHR '312'
+          task jaigfs_post_f318
+            trigger ../jaigfs_forecast:release_f318
+            edit FHR '318'
+          task jaigfs_post_f324
+            trigger ../jaigfs_forecast:release_f324
+            edit FHR '324'
+          task jaigfs_post_f330
+            trigger ../jaigfs_forecast:release_f330
+            edit FHR '330'
+          task jaigfs_post_f336
+            trigger ../jaigfs_forecast:release_f336
+            edit FHR '336'
+          task jaigfs_post_f342
+            trigger ../jaigfs_forecast:release_f342
+            edit FHR '342'
+          task jaigfs_post_f348
+            trigger ../jaigfs_forecast:release_f348
+            edit FHR '348'
+          task jaigfs_post_f354
+            trigger ../jaigfs_forecast:release_f354
+            edit FHR '354'
+          task jaigfs_post_f360
+            trigger ../jaigfs_forecast:release_f360
+            edit FHR '360'
+          task jaigfs_post_f366
+            trigger ../jaigfs_forecast:release_f366
+            edit FHR '366'
+          task jaigfs_post_f372
+            trigger ../jaigfs_forecast:release_f372
+            edit FHR '372'
+          task jaigfs_post_f378
+            trigger ../jaigfs_forecast:release_f378
+            edit FHR '378'
+          task jaigfs_post_f384
+            trigger ../jaigfs_forecast:release_f384
+            edit FHR '384'
+
+        endfamily #post
+      endfamily #forecast
+    endfamily #v1.0
+  endfamily #aigfs
+
+endfamily #00
+family 06
+  family aigfs
+    defstatus complete
+    edit PROJ 'AIGFS'
+    edit PACKAGEHOME '/lfs/h1/ops/%ENVIR%/packages/aigfs.%aigfs_ver%'
+    family v1.0
+      task jaigfs_cleanup
+        trigger :TIME >= 0905 and :TIME < 1505
+      family forecast
+        task jaigfs_prep
+          trigger ../jaigfs_cleanup == complete and /prod/primary/06/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000 == active or /prod/primary/06/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000 == complete
+        task jaigfs_forecast
+          trigger jaigfs_prep == complete
+          event release_f000
+          event release_f006
+          event release_f012
+          event release_f018
+          event release_f024
+          event release_f030
+          event release_f036
+          event release_f042
+          event release_f048
+          event release_f054
+          event release_f060
+          event release_f066
+          event release_f072
+          event release_f078
+          event release_f084
+          event release_f090
+          event release_f096
+          event release_f102
+          event release_f108
+          event release_f114
+          event release_f120
+          event release_f126
+          event release_f132
+          event release_f138
+          event release_f144
+          event release_f150
+          event release_f156
+          event release_f162
+          event release_f168
+          event release_f174
+          event release_f180
+          event release_f186
+          event release_f192
+          event release_f198
+          event release_f204
+          event release_f210
+          event release_f216
+          event release_f222
+          event release_f228
+          event release_f234
+          event release_f240
+          event release_f246
+          event release_f252
+          event release_f258
+          event release_f264
+          event release_f270
+          event release_f276
+          event release_f282
+          event release_f288
+          event release_f294
+          event release_f300
+          event release_f306
+          event release_f312
+          event release_f318
+          event release_f324
+          event release_f330
+          event release_f336
+          event release_f342
+          event release_f348
+          event release_f354
+          event release_f360
+          event release_f366
+          event release_f372
+          event release_f378
+          event release_f384
+
+        family post
+          task jaigfs_post_f000
+            trigger ../jaigfs_forecast:release_f000
+            edit FHR '000'
+          task jaigfs_post_f006
+            trigger ../jaigfs_forecast:release_f006
+            edit FHR '006'
+          task jaigfs_post_f012
+            trigger ../jaigfs_forecast:release_f012
+            edit FHR '012'
+          task jaigfs_post_f018
+            trigger ../jaigfs_forecast:release_f018
+            edit FHR '018'
+          task jaigfs_post_f024
+            trigger ../jaigfs_forecast:release_f024
+            edit FHR '024'
+          task jaigfs_post_f030
+            trigger ../jaigfs_forecast:release_f030
+            edit FHR '030'
+          task jaigfs_post_f036
+            trigger ../jaigfs_forecast:release_f036
+            edit FHR '036'
+          task jaigfs_post_f042
+            trigger ../jaigfs_forecast:release_f042
+            edit FHR '042'
+          task jaigfs_post_f048
+            trigger ../jaigfs_forecast:release_f048
+            edit FHR '048'
+          task jaigfs_post_f054
+            trigger ../jaigfs_forecast:release_f054
+            edit FHR '054'
+          task jaigfs_post_f060
+            trigger ../jaigfs_forecast:release_f060
+            edit FHR '060'
+          task jaigfs_post_f066
+            trigger ../jaigfs_forecast:release_f066
+            edit FHR '066'
+          task jaigfs_post_f072
+            trigger ../jaigfs_forecast:release_f072
+            edit FHR '072'
+          task jaigfs_post_f078
+            trigger ../jaigfs_forecast:release_f078
+            edit FHR '078'
+          task jaigfs_post_f084
+            trigger ../jaigfs_forecast:release_f084
+            edit FHR '084'
+          task jaigfs_post_f090
+            trigger ../jaigfs_forecast:release_f090
+            edit FHR '090'
+          task jaigfs_post_f096
+            trigger ../jaigfs_forecast:release_f096
+            edit FHR '096'
+          task jaigfs_post_f102
+            trigger ../jaigfs_forecast:release_f102
+            edit FHR '102'
+          task jaigfs_post_f108
+            trigger ../jaigfs_forecast:release_f108
+            edit FHR '108'
+          task jaigfs_post_f114
+            trigger ../jaigfs_forecast:release_f114
+            edit FHR '114'
+          task jaigfs_post_f120
+            trigger ../jaigfs_forecast:release_f120
+            edit FHR '120'
+          task jaigfs_post_f126
+            trigger ../jaigfs_forecast:release_f126
+            edit FHR '126'
+          task jaigfs_post_f132
+            trigger ../jaigfs_forecast:release_f132
+            edit FHR '132'
+          task jaigfs_post_f138
+            trigger ../jaigfs_forecast:release_f138
+            edit FHR '138'
+          task jaigfs_post_f144
+            trigger ../jaigfs_forecast:release_f144
+            edit FHR '144'
+          task jaigfs_post_f150
+            trigger ../jaigfs_forecast:release_f150
+            edit FHR '150'
+          task jaigfs_post_f156
+            trigger ../jaigfs_forecast:release_f156
+            edit FHR '156'
+          task jaigfs_post_f162
+            trigger ../jaigfs_forecast:release_f162
+            edit FHR '162'
+          task jaigfs_post_f168
+            trigger ../jaigfs_forecast:release_f168
+            edit FHR '168'
+          task jaigfs_post_f174
+            trigger ../jaigfs_forecast:release_f174
+            edit FHR '174'
+          task jaigfs_post_f180
+            trigger ../jaigfs_forecast:release_f180
+            edit FHR '180'
+          task jaigfs_post_f186
+            trigger ../jaigfs_forecast:release_f186
+            edit FHR '186'
+          task jaigfs_post_f192
+            trigger ../jaigfs_forecast:release_f192
+            edit FHR '192'
+          task jaigfs_post_f198
+            trigger ../jaigfs_forecast:release_f198
+            edit FHR '198'
+          task jaigfs_post_f204
+            trigger ../jaigfs_forecast:release_f204
+            edit FHR '204'
+          task jaigfs_post_f210
+            trigger ../jaigfs_forecast:release_f210
+            edit FHR '210'
+          task jaigfs_post_f216
+            trigger ../jaigfs_forecast:release_f216
+            edit FHR '216'
+          task jaigfs_post_f222
+            trigger ../jaigfs_forecast:release_f222
+            edit FHR '222'
+          task jaigfs_post_f228
+            trigger ../jaigfs_forecast:release_f228
+            edit FHR '228'
+          task jaigfs_post_f234
+            trigger ../jaigfs_forecast:release_f234
+            edit FHR '234'
+          task jaigfs_post_f240
+            trigger ../jaigfs_forecast:release_f240
+            edit FHR '240'
+          task jaigfs_post_f246
+            trigger ../jaigfs_forecast:release_f246
+            edit FHR '246'
+          task jaigfs_post_f252
+            trigger ../jaigfs_forecast:release_f252
+            edit FHR '252'
+          task jaigfs_post_f258
+            trigger ../jaigfs_forecast:release_f258
+            edit FHR '258'
+          task jaigfs_post_f264
+            trigger ../jaigfs_forecast:release_f264
+            edit FHR '264'
+          task jaigfs_post_f270
+            trigger ../jaigfs_forecast:release_f270
+            edit FHR '270'
+          task jaigfs_post_f276
+            trigger ../jaigfs_forecast:release_f276
+            edit FHR '276'
+          task jaigfs_post_f282
+            trigger ../jaigfs_forecast:release_f282
+            edit FHR '282'
+          task jaigfs_post_f288
+            trigger ../jaigfs_forecast:release_f288
+            edit FHR '288'
+          task jaigfs_post_f294
+            trigger ../jaigfs_forecast:release_f294
+            edit FHR '294'
+          task jaigfs_post_f300
+            trigger ../jaigfs_forecast:release_f300
+            edit FHR '300'
+          task jaigfs_post_f306
+            trigger ../jaigfs_forecast:release_f306
+            edit FHR '306'
+          task jaigfs_post_f312
+            trigger ../jaigfs_forecast:release_f312
+            edit FHR '312'
+          task jaigfs_post_f318
+            trigger ../jaigfs_forecast:release_f318
+            edit FHR '318'
+          task jaigfs_post_f324
+            trigger ../jaigfs_forecast:release_f324
+            edit FHR '324'
+          task jaigfs_post_f330
+            trigger ../jaigfs_forecast:release_f330
+            edit FHR '330'
+          task jaigfs_post_f336
+            trigger ../jaigfs_forecast:release_f336
+            edit FHR '336'
+          task jaigfs_post_f342
+            trigger ../jaigfs_forecast:release_f342
+            edit FHR '342'
+          task jaigfs_post_f348
+            trigger ../jaigfs_forecast:release_f348
+            edit FHR '348'
+          task jaigfs_post_f354
+            trigger ../jaigfs_forecast:release_f354
+            edit FHR '354'
+          task jaigfs_post_f360
+            trigger ../jaigfs_forecast:release_f360
+            edit FHR '360'
+          task jaigfs_post_f366
+            trigger ../jaigfs_forecast:release_f366
+            edit FHR '366'
+          task jaigfs_post_f372
+            trigger ../jaigfs_forecast:release_f372
+            edit FHR '372'
+          task jaigfs_post_f378
+            trigger ../jaigfs_forecast:release_f378
+            edit FHR '378'
+          task jaigfs_post_f384
+            trigger ../jaigfs_forecast:release_f384
+            edit FHR '384'
+
+        endfamily #post
+      endfamily #forecast
+    endfamily #v1.0
+  endfamily #aigfs
+
+endfamily #06
+family 12
+  family aigfs
+    defstatus complete
+    edit PROJ 'AIGFS'
+    edit PACKAGEHOME '/lfs/h1/ops/%ENVIR%/packages/aigfs.%aigfs_ver%'
+    family v1.0
+      task jaigfs_cleanup
+        trigger :TIME >= 1505 and :TIME < 2105
+      family forecast
+        task jaigfs_prep
+          trigger ../jaigfs_cleanup == complete and /prod/primary/12/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000 == active or /prod/primary/12/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000 == complete
+        task jaigfs_forecast
+          trigger jaigfs_prep == complete
+          event release_f000
+          event release_f006
+          event release_f012
+          event release_f018
+          event release_f024
+          event release_f030
+          event release_f036
+          event release_f042
+          event release_f048
+          event release_f054
+          event release_f060
+          event release_f066
+          event release_f072
+          event release_f078
+          event release_f084
+          event release_f090
+          event release_f096
+          event release_f102
+          event release_f108
+          event release_f114
+          event release_f120
+          event release_f126
+          event release_f132
+          event release_f138
+          event release_f144
+          event release_f150
+          event release_f156
+          event release_f162
+          event release_f168
+          event release_f174
+          event release_f180
+          event release_f186
+          event release_f192
+          event release_f198
+          event release_f204
+          event release_f210
+          event release_f216
+          event release_f222
+          event release_f228
+          event release_f234
+          event release_f240
+          event release_f246
+          event release_f252
+          event release_f258
+          event release_f264
+          event release_f270
+          event release_f276
+          event release_f282
+          event release_f288
+          event release_f294
+          event release_f300
+          event release_f306
+          event release_f312
+          event release_f318
+          event release_f324
+          event release_f330
+          event release_f336
+          event release_f342
+          event release_f348
+          event release_f354
+          event release_f360
+          event release_f366
+          event release_f372
+          event release_f378
+          event release_f384
+
+        family post
+          task jaigfs_post_f000
+            trigger ../jaigfs_forecast:release_f000
+            edit FHR '000'
+          task jaigfs_post_f006
+            trigger ../jaigfs_forecast:release_f006
+            edit FHR '006'
+          task jaigfs_post_f012
+            trigger ../jaigfs_forecast:release_f012
+            edit FHR '012'
+          task jaigfs_post_f018
+            trigger ../jaigfs_forecast:release_f018
+            edit FHR '018'
+          task jaigfs_post_f024
+            trigger ../jaigfs_forecast:release_f024
+            edit FHR '024'
+          task jaigfs_post_f030
+            trigger ../jaigfs_forecast:release_f030
+            edit FHR '030'
+          task jaigfs_post_f036
+            trigger ../jaigfs_forecast:release_f036
+            edit FHR '036'
+          task jaigfs_post_f042
+            trigger ../jaigfs_forecast:release_f042
+            edit FHR '042'
+          task jaigfs_post_f048
+            trigger ../jaigfs_forecast:release_f048
+            edit FHR '048'
+          task jaigfs_post_f054
+            trigger ../jaigfs_forecast:release_f054
+            edit FHR '054'
+          task jaigfs_post_f060
+            trigger ../jaigfs_forecast:release_f060
+            edit FHR '060'
+          task jaigfs_post_f066
+            trigger ../jaigfs_forecast:release_f066
+            edit FHR '066'
+          task jaigfs_post_f072
+            trigger ../jaigfs_forecast:release_f072
+            edit FHR '072'
+          task jaigfs_post_f078
+            trigger ../jaigfs_forecast:release_f078
+            edit FHR '078'
+          task jaigfs_post_f084
+            trigger ../jaigfs_forecast:release_f084
+            edit FHR '084'
+          task jaigfs_post_f090
+            trigger ../jaigfs_forecast:release_f090
+            edit FHR '090'
+          task jaigfs_post_f096
+            trigger ../jaigfs_forecast:release_f096
+            edit FHR '096'
+          task jaigfs_post_f102
+            trigger ../jaigfs_forecast:release_f102
+            edit FHR '102'
+          task jaigfs_post_f108
+            trigger ../jaigfs_forecast:release_f108
+            edit FHR '108'
+          task jaigfs_post_f114
+            trigger ../jaigfs_forecast:release_f114
+            edit FHR '114'
+          task jaigfs_post_f120
+            trigger ../jaigfs_forecast:release_f120
+            edit FHR '120'
+          task jaigfs_post_f126
+            trigger ../jaigfs_forecast:release_f126
+            edit FHR '126'
+          task jaigfs_post_f132
+            trigger ../jaigfs_forecast:release_f132
+            edit FHR '132'
+          task jaigfs_post_f138
+            trigger ../jaigfs_forecast:release_f138
+            edit FHR '138'
+          task jaigfs_post_f144
+            trigger ../jaigfs_forecast:release_f144
+            edit FHR '144'
+          task jaigfs_post_f150
+            trigger ../jaigfs_forecast:release_f150
+            edit FHR '150'
+          task jaigfs_post_f156
+            trigger ../jaigfs_forecast:release_f156
+            edit FHR '156'
+          task jaigfs_post_f162
+            trigger ../jaigfs_forecast:release_f162
+            edit FHR '162'
+          task jaigfs_post_f168
+            trigger ../jaigfs_forecast:release_f168
+            edit FHR '168'
+          task jaigfs_post_f174
+            trigger ../jaigfs_forecast:release_f174
+            edit FHR '174'
+          task jaigfs_post_f180
+            trigger ../jaigfs_forecast:release_f180
+            edit FHR '180'
+          task jaigfs_post_f186
+            trigger ../jaigfs_forecast:release_f186
+            edit FHR '186'
+          task jaigfs_post_f192
+            trigger ../jaigfs_forecast:release_f192
+            edit FHR '192'
+          task jaigfs_post_f198
+            trigger ../jaigfs_forecast:release_f198
+            edit FHR '198'
+          task jaigfs_post_f204
+            trigger ../jaigfs_forecast:release_f204
+            edit FHR '204'
+          task jaigfs_post_f210
+            trigger ../jaigfs_forecast:release_f210
+            edit FHR '210'
+          task jaigfs_post_f216
+            trigger ../jaigfs_forecast:release_f216
+            edit FHR '216'
+          task jaigfs_post_f222
+            trigger ../jaigfs_forecast:release_f222
+            edit FHR '222'
+          task jaigfs_post_f228
+            trigger ../jaigfs_forecast:release_f228
+            edit FHR '228'
+          task jaigfs_post_f234
+            trigger ../jaigfs_forecast:release_f234
+            edit FHR '234'
+          task jaigfs_post_f240
+            trigger ../jaigfs_forecast:release_f240
+            edit FHR '240'
+          task jaigfs_post_f246
+            trigger ../jaigfs_forecast:release_f246
+            edit FHR '246'
+          task jaigfs_post_f252
+            trigger ../jaigfs_forecast:release_f252
+            edit FHR '252'
+          task jaigfs_post_f258
+            trigger ../jaigfs_forecast:release_f258
+            edit FHR '258'
+          task jaigfs_post_f264
+            trigger ../jaigfs_forecast:release_f264
+            edit FHR '264'
+          task jaigfs_post_f270
+            trigger ../jaigfs_forecast:release_f270
+            edit FHR '270'
+          task jaigfs_post_f276
+            trigger ../jaigfs_forecast:release_f276
+            edit FHR '276'
+          task jaigfs_post_f282
+            trigger ../jaigfs_forecast:release_f282
+            edit FHR '282'
+          task jaigfs_post_f288
+            trigger ../jaigfs_forecast:release_f288
+            edit FHR '288'
+          task jaigfs_post_f294
+            trigger ../jaigfs_forecast:release_f294
+            edit FHR '294'
+          task jaigfs_post_f300
+            trigger ../jaigfs_forecast:release_f300
+            edit FHR '300'
+          task jaigfs_post_f306
+            trigger ../jaigfs_forecast:release_f306
+            edit FHR '306'
+          task jaigfs_post_f312
+            trigger ../jaigfs_forecast:release_f312
+            edit FHR '312'
+          task jaigfs_post_f318
+            trigger ../jaigfs_forecast:release_f318
+            edit FHR '318'
+          task jaigfs_post_f324
+            trigger ../jaigfs_forecast:release_f324
+            edit FHR '324'
+          task jaigfs_post_f330
+            trigger ../jaigfs_forecast:release_f330
+            edit FHR '330'
+          task jaigfs_post_f336
+            trigger ../jaigfs_forecast:release_f336
+            edit FHR '336'
+          task jaigfs_post_f342
+            trigger ../jaigfs_forecast:release_f342
+            edit FHR '342'
+          task jaigfs_post_f348
+            trigger ../jaigfs_forecast:release_f348
+            edit FHR '348'
+          task jaigfs_post_f354
+            trigger ../jaigfs_forecast:release_f354
+            edit FHR '354'
+          task jaigfs_post_f360
+            trigger ../jaigfs_forecast:release_f360
+            edit FHR '360'
+          task jaigfs_post_f366
+            trigger ../jaigfs_forecast:release_f366
+            edit FHR '366'
+          task jaigfs_post_f372
+            trigger ../jaigfs_forecast:release_f372
+            edit FHR '372'
+          task jaigfs_post_f378
+            trigger ../jaigfs_forecast:release_f378
+            edit FHR '378'
+          task jaigfs_post_f384
+            trigger ../jaigfs_forecast:release_f384
+            edit FHR '384'
+
+        endfamily #post
+      endfamily #forecast
+    endfamily #v1.0
+  endfamily #aigfs
+
+endfamily #12
+family 18
+  family aigfs
+    defstatus complete
+    edit PROJ 'AIGFS'
+    edit PACKAGEHOME '/lfs/h1/ops/%ENVIR%/packages/aigfs.%aigfs_ver%'
+    family v1.0
+      task jaigfs_cleanup
+        trigger :TIME >= 2105 or :TIME < 0305
+      family forecast
+        task jaigfs_prep
+          trigger ../jaigfs_cleanup == complete and /prod/primary/18/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000 == active or /prod/primary/18/gfs/v16.3/gfs/atmos/post/jgfs_atmos_post_f000 == complete
+        task jaigfs_forecast
+          trigger jaigfs_prep == complete
+          event release_f000
+          event release_f006
+          event release_f012
+          event release_f018
+          event release_f024
+          event release_f030
+          event release_f036
+          event release_f042
+          event release_f048
+          event release_f054
+          event release_f060
+          event release_f066
+          event release_f072
+          event release_f078
+          event release_f084
+          event release_f090
+          event release_f096
+          event release_f102
+          event release_f108
+          event release_f114
+          event release_f120
+          event release_f126
+          event release_f132
+          event release_f138
+          event release_f144
+          event release_f150
+          event release_f156
+          event release_f162
+          event release_f168
+          event release_f174
+          event release_f180
+          event release_f186
+          event release_f192
+          event release_f198
+          event release_f204
+          event release_f210
+          event release_f216
+          event release_f222
+          event release_f228
+          event release_f234
+          event release_f240
+          event release_f246
+          event release_f252
+          event release_f258
+          event release_f264
+          event release_f270
+          event release_f276
+          event release_f282
+          event release_f288
+          event release_f294
+          event release_f300
+          event release_f306
+          event release_f312
+          event release_f318
+          event release_f324
+          event release_f330
+          event release_f336
+          event release_f342
+          event release_f348
+          event release_f354
+          event release_f360
+          event release_f366
+          event release_f372
+          event release_f378
+          event release_f384
+
+        family post
+          task jaigfs_post_f000
+            trigger ../jaigfs_forecast:release_f000
+            edit FHR '000'
+          task jaigfs_post_f006
+            trigger ../jaigfs_forecast:release_f006
+            edit FHR '006'
+          task jaigfs_post_f012
+            trigger ../jaigfs_forecast:release_f012
+            edit FHR '012'
+          task jaigfs_post_f018
+            trigger ../jaigfs_forecast:release_f018
+            edit FHR '018'
+          task jaigfs_post_f024
+            trigger ../jaigfs_forecast:release_f024
+            edit FHR '024'
+          task jaigfs_post_f030
+            trigger ../jaigfs_forecast:release_f030
+            edit FHR '030'
+          task jaigfs_post_f036
+            trigger ../jaigfs_forecast:release_f036
+            edit FHR '036'
+          task jaigfs_post_f042
+            trigger ../jaigfs_forecast:release_f042
+            edit FHR '042'
+          task jaigfs_post_f048
+            trigger ../jaigfs_forecast:release_f048
+            edit FHR '048'
+          task jaigfs_post_f054
+            trigger ../jaigfs_forecast:release_f054
+            edit FHR '054'
+          task jaigfs_post_f060
+            trigger ../jaigfs_forecast:release_f060
+            edit FHR '060'
+          task jaigfs_post_f066
+            trigger ../jaigfs_forecast:release_f066
+            edit FHR '066'
+          task jaigfs_post_f072
+            trigger ../jaigfs_forecast:release_f072
+            edit FHR '072'
+          task jaigfs_post_f078
+            trigger ../jaigfs_forecast:release_f078
+            edit FHR '078'
+          task jaigfs_post_f084
+            trigger ../jaigfs_forecast:release_f084
+            edit FHR '084'
+          task jaigfs_post_f090
+            trigger ../jaigfs_forecast:release_f090
+            edit FHR '090'
+          task jaigfs_post_f096
+            trigger ../jaigfs_forecast:release_f096
+            edit FHR '096'
+          task jaigfs_post_f102
+            trigger ../jaigfs_forecast:release_f102
+            edit FHR '102'
+          task jaigfs_post_f108
+            trigger ../jaigfs_forecast:release_f108
+            edit FHR '108'
+          task jaigfs_post_f114
+            trigger ../jaigfs_forecast:release_f114
+            edit FHR '114'
+          task jaigfs_post_f120
+            trigger ../jaigfs_forecast:release_f120
+            edit FHR '120'
+          task jaigfs_post_f126
+            trigger ../jaigfs_forecast:release_f126
+            edit FHR '126'
+          task jaigfs_post_f132
+            trigger ../jaigfs_forecast:release_f132
+            edit FHR '132'
+          task jaigfs_post_f138
+            trigger ../jaigfs_forecast:release_f138
+            edit FHR '138'
+          task jaigfs_post_f144
+            trigger ../jaigfs_forecast:release_f144
+            edit FHR '144'
+          task jaigfs_post_f150
+            trigger ../jaigfs_forecast:release_f150
+            edit FHR '150'
+          task jaigfs_post_f156
+            trigger ../jaigfs_forecast:release_f156
+            edit FHR '156'
+          task jaigfs_post_f162
+            trigger ../jaigfs_forecast:release_f162
+            edit FHR '162'
+          task jaigfs_post_f168
+            trigger ../jaigfs_forecast:release_f168
+            edit FHR '168'
+          task jaigfs_post_f174
+            trigger ../jaigfs_forecast:release_f174
+            edit FHR '174'
+          task jaigfs_post_f180
+            trigger ../jaigfs_forecast:release_f180
+            edit FHR '180'
+          task jaigfs_post_f186
+            trigger ../jaigfs_forecast:release_f186
+            edit FHR '186'
+          task jaigfs_post_f192
+            trigger ../jaigfs_forecast:release_f192
+            edit FHR '192'
+          task jaigfs_post_f198
+            trigger ../jaigfs_forecast:release_f198
+            edit FHR '198'
+          task jaigfs_post_f204
+            trigger ../jaigfs_forecast:release_f204
+            edit FHR '204'
+          task jaigfs_post_f210
+            trigger ../jaigfs_forecast:release_f210
+            edit FHR '210'
+          task jaigfs_post_f216
+            trigger ../jaigfs_forecast:release_f216
+            edit FHR '216'
+          task jaigfs_post_f222
+            trigger ../jaigfs_forecast:release_f222
+            edit FHR '222'
+          task jaigfs_post_f228
+            trigger ../jaigfs_forecast:release_f228
+            edit FHR '228'
+          task jaigfs_post_f234
+            trigger ../jaigfs_forecast:release_f234
+            edit FHR '234'
+          task jaigfs_post_f240
+            trigger ../jaigfs_forecast:release_f240
+            edit FHR '240'
+          task jaigfs_post_f246
+            trigger ../jaigfs_forecast:release_f246
+            edit FHR '246'
+          task jaigfs_post_f252
+            trigger ../jaigfs_forecast:release_f252
+            edit FHR '252'
+          task jaigfs_post_f258
+            trigger ../jaigfs_forecast:release_f258
+            edit FHR '258'
+          task jaigfs_post_f264
+            trigger ../jaigfs_forecast:release_f264
+            edit FHR '264'
+          task jaigfs_post_f270
+            trigger ../jaigfs_forecast:release_f270
+            edit FHR '270'
+          task jaigfs_post_f276
+            trigger ../jaigfs_forecast:release_f276
+            edit FHR '276'
+          task jaigfs_post_f282
+            trigger ../jaigfs_forecast:release_f282
+            edit FHR '282'
+          task jaigfs_post_f288
+            trigger ../jaigfs_forecast:release_f288
+            edit FHR '288'
+          task jaigfs_post_f294
+            trigger ../jaigfs_forecast:release_f294
+            edit FHR '294'
+          task jaigfs_post_f300
+            trigger ../jaigfs_forecast:release_f300
+            edit FHR '300'
+          task jaigfs_post_f306
+            trigger ../jaigfs_forecast:release_f306
+            edit FHR '306'
+          task jaigfs_post_f312
+            trigger ../jaigfs_forecast:release_f312
+            edit FHR '312'
+          task jaigfs_post_f318
+            trigger ../jaigfs_forecast:release_f318
+            edit FHR '318'
+          task jaigfs_post_f324
+            trigger ../jaigfs_forecast:release_f324
+            edit FHR '324'
+          task jaigfs_post_f330
+            trigger ../jaigfs_forecast:release_f330
+            edit FHR '330'
+          task jaigfs_post_f336
+            trigger ../jaigfs_forecast:release_f336
+            edit FHR '336'
+          task jaigfs_post_f342
+            trigger ../jaigfs_forecast:release_f342
+            edit FHR '342'
+          task jaigfs_post_f348
+            trigger ../jaigfs_forecast:release_f348
+            edit FHR '348'
+          task jaigfs_post_f354
+            trigger ../jaigfs_forecast:release_f354
+            edit FHR '354'
+          task jaigfs_post_f360
+            trigger ../jaigfs_forecast:release_f360
+            edit FHR '360'
+          task jaigfs_post_f366
+            trigger ../jaigfs_forecast:release_f366
+            edit FHR '366'
+          task jaigfs_post_f372
+            trigger ../jaigfs_forecast:release_f372
+            edit FHR '372'
+          task jaigfs_post_f378
+            trigger ../jaigfs_forecast:release_f378
+            edit FHR '378'
+          task jaigfs_post_f384
+            trigger ../jaigfs_forecast:release_f384
+            edit FHR '384'
+
+        endfamily #post
+      endfamily #forecast
+    endfamily #v1.0
+  endfamily #aigfs
+
+endfamily #18
+
+endfamily #primary
+endsuite
+
+
