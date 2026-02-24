@@ -1,0 +1,212 @@
+"""
+A driver for generating ICS for AIGFS.
+"""
+
+from __future__ import annotations
+
+import re
+import logging
+from functools import cache
+from pathlib import Path
+from subprocess import STDOUT, CalledProcessError, check_output
+import xarray as xr
+
+from iotaa import Asset, task, collection
+from uwtools.api.config import get_yaml_config
+from uwtools.drivers.driver import DriverCycleBased
+from uwtools.drivers.stager import FileStager
+from uwtools.logging import INDENT, log
+from uwtools.utils.tasks import file
+
+
+class GenICS(DriverCycleBased, FileStager):
+
+    @collection
+    def intermediate_netcdf_files(self):
+        """
+        Map wgrib2 executions to tasks to extract variables at levels.
+        """
+        yield "Intermediate netcdf files"
+        yield [self._single_shell_command(cmd) for cmd in self._wgrib2_commands()]
+
+    @task
+    def merged_netcdf_files(self):
+        """
+        Open the intermediate netcdf files, process the data and write the result in a single file.
+        """
+        path = self.rundir / f"aigfs.t{self.cycle.strftime('%H')}z.ic.nc"
+        yield f"Merged NetCDF file {path}"
+        yield Asset(path, path.is_file)
+        output_files = [cmd.split()[-1] for cmd in self._wgrib2_commands()]
+        yield [file(output_file) for output_file in output_files]
+
+        extracted_datasets = [xr.open_dataset(f) for f in output_files]
+        ds = xr.merge(extracted_datasets, compat="no_conflicts", join="outer")
+        ds = ds.drop_dims("level")
+        ds = ds.rename({
+            'latitude': 'lat',
+            'longitude': 'lon',
+            'plevel': 'level',
+            'HGT_surface': 'geopotential_at_surface',
+            'LAND_surface': 'land_sea_mask',
+            'PRMSL_meansealevel': 'mean_sea_level_pressure',
+            'TMP_2maboveground': '2m_temperature',
+            'UGRD_10maboveground': '10m_u_component_of_wind',
+            'VGRD_10maboveground': '10m_v_component_of_wind',
+            'APCP_surface': 'total_precipitation_6hr',
+            'HGT': 'geopotential',
+            'TMP': 'temperature',
+            'SPFH': 'specific_humidity',
+            'VVEL': 'vertical_velocity',
+            'UGRD': 'u_component_of_wind',
+            'VGRD': 'v_component_of_wind'
+        })
+
+        ds = ds.assign_coords(datetime=ds.time)
+
+        ds['lat'] = ds['lat'].astype('float32')
+        ds['lon'] = ds['lon'].astype('float32')
+        ds['level'] = ds['level'].astype('int32')
+
+        ds['time'] = ds['time'] - ds.time[0] # time now relative to the first time step
+
+        ds = ds.expand_dims(dim='batch')
+        ds['datetime'] = ds['datetime'].expand_dims(dim='batch')
+
+        ds['geopotential_at_surface'] = ds['geopotential_at_surface'].squeeze('batch')
+        ds['land_sea_mask'] = ds['land_sea_mask'].squeeze('batch')
+
+        # Update geopotential unit to m2/s2 by multiplying 9.80665
+        ds['geopotential_at_surface'] = ds['geopotential_at_surface'] * 9.80665
+        ds['geopotential'] = ds['geopotential'] * 9.80665
+
+        # Update total_precipitation_6hr unit to (m) from (kg/m^2) by dividing it by 1000kg/m³
+        ds['total_precipitation_6hr'] = ds['total_precipitation_6hr'] / 1000
+
+        ds.to_netcdf(path)
+
+
+    @collection
+    def provisioned_rundir(self):
+        """
+        Run directory provisioned with all required content.
+        """
+        yield self.taskname("provisioned run directory")
+        breakpoint()
+        required = [
+            self.files_copied(),
+            self.files_hardlinked(),
+            self.files_linked(),
+            self.intermediate_netcdf_files(),
+            ]
+        yield required
+
+
+    @task
+    def _single_shell_command(self, cmd: str):
+        """
+        Run a shell command.
+        """
+        path = self.rundir / cmd.split()[-1]
+        taskname = f"Running wgrib2 command: {cmd}"
+        yield taskname
+        yield Asset(path, path.is_file)
+        yield file(self.rundir / cmd.split()[3])
+        run_shell_cmd(cmd=cmd, cwd=self.rundir, taskname=taskname)
+
+    @classmethod
+    def driver_name(cls) -> str:
+        """
+        Returns the name of this driver.
+        """
+        return "aigfs_ics"
+
+    @cache
+    def _wgrib2_commands(self):
+        """
+        Generate wgrib2 commands for variables to extract at specified levels.
+        """
+        variables_to_extract = get_yaml_config(self.config["variable_extraction_yaml"])
+        datadir = self.rundir / "data"
+        files = list(datadir.iterdir())
+        wgrib2_commands = []
+        file_pattern = r"\w*\.t(\d{2})z(\.\w*)"
+        outfile_pattern = "{var}_{lev}_{hr}{ext}.nc"
+        for file_extension, variable_config in variables_to_extract.items():
+            matching_files = [f for f in files if f.name.endswith(file_extension)]
+            for variable, var_config in variable_config.items():
+                if (load_once := var_config.get("load_once")) is False:
+                    continue
+                level = var_config["levels"][0]
+                for grib_file in matching_files:
+                    hour_match = re.match(file_pattern, grib_file.name)
+                    if hour_match:
+                        hour = hour_match.groups()[0]
+                    else:
+                        msg = "Files don't have names expected by this driver!"
+                        raise ValueError(msg)
+                    if load_once is True:
+                        var_config["load_once"] = False
+                    var = re.sub(r"[|()]", ".", variable)
+                    lev = re.sub(r"[|()]", ".", level)
+                    nc_file = datadir / outfile_pattern.format(
+                        var=var.replace(":", ""),
+                        lev=lev.replace(":", "").replace(" ", "_"),
+                        hr=hour,
+                        ext=file_extension,
+                    )
+                    num_levs = level.count("|") + 1
+                    wgrib2_commands.append(
+                        f"wgrib2 -nc_nlev {num_levs} {grib_file} -match '{variable}' -match '{level}' -netcdf {nc_file}"
+                    )
+        return wgrib2_commands
+
+
+
+def run_shell_cmd(
+    cmd: str,
+    cwd: Path | str | None = None,
+    env: dict[str, str] | None = None,
+    log_output: bool | None = False,
+    taskname: str | None = None,
+) -> tuple[bool, str]:
+    """
+    Run a command in a shell.
+
+    :param cmd: The command to run.
+    :param cwd: Change to this directory before running cmd.
+    :param env: Environment variables to set before running cmd.
+    :param log_output: Log output from successful cmd? (Error output is always logged.)
+    :param taskname: Name of task executing this command, for logging.
+    :return: A result object providing combined stderr/stdout output and success values.
+    """
+    pre = f"{taskname}: " if taskname else ""
+    msg = f"%sRunning: {cmd}"
+    if cwd:
+        msg += f" in {cwd}"
+    if env:
+        kvpairs = " ".join(f"{k}={v}" for k, v in env.items())
+        msg += f" with environment variables {kvpairs}"
+    log.info(msg, pre)
+    try:
+        output = check_output(
+            cmd,
+            cwd=cwd,
+            encoding="utf=8",
+            env=env,
+            shell=True,
+            stderr=STDOUT,
+            text=True,
+        )
+        logfunc = log.info
+        success = True
+    except CalledProcessError as e:
+        output = e.output
+        log.error("%sFailed with status: %s", pre, e.returncode)
+        logfunc = log.error
+        success = False
+    if output and (log_output or not success):
+        logfunc("%sOutput:", pre)
+        for line in output.split("\n"):
+            logfunc("%s%s%s", pre, INDENT, line)
+    return success, output
