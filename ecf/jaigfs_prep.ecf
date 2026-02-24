@@ -1,12 +1,14 @@
-#PBS -N aigfs_prep_%CYC%
-#PBS -j oe
-#PBS -S /bin/bash
-#PBS -q %QUEUE%
-#PBS -l walltime=00:30:00
-#PBS -A %PROJ%-%PROJENVIR%
-#PBS -l place=shared,select=1:ncpus=1:mem=10GB
-#PBS -l debug=true
+#SBATCH --job-name aigfs_prep_%CYC%
+#SBATCH -o /scratch3/BMC/wrfruc/cholt/aigfs/logs/aigfs_prep_%CYC%
+#SBATCH --qos %QUEUE%
+#SBATCH --account zrtrr
+#SBATCH --nodes 1
+#SBATCH --ntasks 1
+#SBATCH --mem 10GB
+#SBATCH --walltime=00:30:00
+#SBATCH --verbose
 
+source /scratch3/BMC/wrfruc/cholt/aigfs/aigfs/env.sh
 export model=aigfs
 
 %include <head.h>

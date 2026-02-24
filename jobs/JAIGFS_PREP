@@ -5,6 +5,7 @@ set -x
 export PS4=' $SECONDS + '
 
 # Create temporary working directory
+DATA=/scratch3/BMC/wrfruc/cholt/aigfs/output/prep
 export DATA=${DATA:-${DATAROOT:?}/${jobid:?}}
 mkdir -p $DATA
 cd $DATA
@@ -12,9 +13,11 @@ cd $DATA
 # Create directories to store gfs inputs and final output
 mkdir -p data output
 
+cyc=00
+PDY=20251021
 export cycle=${cycle:-t${cyc}z}
-setpdy.sh
-. ${DATA}/PDY
+#setpdy.sh
+#. ${DATA}/PDY
 echo $PDY
 
 export curr_PDYHH=${PDY}${cyc}
@@ -43,11 +46,15 @@ export NET=${NET:-aigfs}
 export RUN=${RUN:-aigfs}
 
 # Locations of incoming data
+COMINgfs=/scratch3/BMC/wrfruc/cholt/aigfs/sample_data/20251021
+COMINgfsm1=/scratch3/BMC/wrfruc/cholt/aigfs/sample_data/20251020
+COMINgfsm2=/scratch3/BMC/wrfruc/cholt/aigfs/sample_data/20251020
 export COMINgfs=${COMINgfs:-$(compath.py ${envir}/gfs/${gfs_ver})}/gfs.$PDY/$cyc/atmos
 export COMINgfsm1=${COMINgfsm1:-$(compath.py  ${envir}/gfs/${gfs_ver})}/gfs.$m1_PDY/$m1_cyc/atmos
 export COMINgfsm2=${COMINGgfsm2:-$(compath.py ${envir}/gfs/${gfs_ver})}/gfs.$m2_PDY/$m2_cyc/atmos
 
 # Locations of outgoing data
+COMOUT=/scratch3/BMC/wrfruc/cholt/aigfs/comout
 export COMOUT=${COMOUT:-$(compath.py -o $NET/$aigfs_ver/$RUN.$PDY)}/${cyc}/model/atmos/init
 
 # Create output directories

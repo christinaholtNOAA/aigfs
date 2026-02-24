@@ -14,9 +14,11 @@ export DATA=${DATAshared}/${jobid:?}
 mkdir -p $DATA
 cd $DATA
 
+cyc=00
+PDY=20251021
 export cycle=${cycle:-t${cyc}z}
-setpdy.sh
-. ${DATA}/PDY
+#setpdy.sh
+#. ${DATA}/PDY
 echo $PDY
 
 export curr_PDYHH=${PDY}${cyc}

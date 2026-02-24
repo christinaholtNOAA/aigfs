@@ -9,19 +9,24 @@ export NET=${NET:-aigfs}
 export RUN=${RUN:-aigfs}
 
 # Create temporary working directory
-export DATAshared=${DATAROOT:?}/${RUN}_forecast_${cyc}_${aigfs_ver%.*}_${envir}
-export DATA=${DATAshared}/${jobid:?}
+export DATA=/scratch3/BMC/wrfruc/cholt/aigfs/output/forecast
+#export DATAshared=${DATAROOT:?}/${RUN}_forecast_${cyc}_${aigfs_ver%.*}_${envir}
+#export DATA=${DATAshared}/${jobid:?}
+
 mkdir -p $DATA
 cd $DATA
 
+cyc=00
+PDY=20251021
 export cycle=${cycle:-t${cyc}z}
-setpdy.sh
-. ${DATA}/PDY
+#setpdy.sh
+#. ${DATA}/PDY
 echo $PDY
 
-export MAILTO=${MAILTO:-'nco.spa@noaa.gov'}
+#export MAILTO=${MAILTO:-'nco.spa@noaa.gov'}
 
 # Locations of outgoing data
+COMOUT=/scratch3/BMC/wrfruc/cholt/aigfs/comout/model
 export COMOUT=${COMOUT:-$(compath.py -o $NET/$aigfs_ver/$RUN.$PDY)}/${cyc}/model/atmos/grib2
 
 # Create output directories

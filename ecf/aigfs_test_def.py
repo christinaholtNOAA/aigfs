@@ -8,13 +8,14 @@ cycle = datetime(2025, 10, 21, 0)
 
 AIGFS_ENVARS = {
     "PROJ": "AIGFS",
-    "PACKAGEHOME": "/scratch3/BMC/wrfruc/cholt/aigfs/aigfs",
+    "PACKAGEHOME": "/scratch3/BMC/wrfruc/cholt/aigfs/aigfs/ecf",
     "EVAL": "YES",
         }
 
 
 defs = Defs()
 suite = defs.add_suite("prod")
+suite += Edit(ECF_HOME="/scratch3/BMC/wrfruc/cholt/aigfs/aigfs/ecf")
 primary = suite.add_family("primary")
 
 for synop in range(0, 23, 23):
