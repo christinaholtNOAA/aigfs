@@ -40,7 +40,18 @@ for synop in range(0, 23, 23):
             )
         )
         )
-
+"""
+suite_prod:
+  family_00:
+    family_aigfs:
+       vars:
+       v1.0:
+         forecast:
+           task_jaigfs_prep:
+           task_jaigfs_forecast:
+             trigger:
+         
+"""
 
 print(defs)
 print(defs.check())

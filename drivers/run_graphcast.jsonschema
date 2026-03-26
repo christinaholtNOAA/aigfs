@@ -9,6 +9,9 @@
         "execution": {
           "$ref": "urn:uwtools:execution-parallel"
         },
+        "forecast_freq": {
+          "type": "integer"
+        },
         "forecast_length": {
           "type": "integer"
         },

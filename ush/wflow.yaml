@@ -1,0 +1,30 @@
+ecflow:
+  extern: []
+  vars: []
+  suites_{{ ec.type }}:
+    repeat:
+      type: [prod]
+    family_primary:
+      families_{{ ec.synop }}:
+        repeat:
+          synop: !list '[{% for h in range(0, 23, 23) %}"{{ "%02d" % h }}",{% endfor %} ]'
+        family_aigfs:
+          vars:
+            PROJ: AIGFS
+            PACKAGEHOME: /scratch3/BMC/wrfruc/cholt/aigfs/aigfs/ecf
+            EVAL: YES
+          family_v1.0:
+            family_forecast:
+              task_jaigfs_prep:
+                key-path: prep.aigfs_ics
+              task_jaigfs_forecast:
+                trigger: jaigfs_prep == complete
+                events: !list '[{% for h in range(0, 13, 6) %}"{{ "release_f%03d" % h }}",{% endfor %} ]'
+              family_post:
+                tasks_{{ ec.type }}_{{ ec.synop }}_post_f{{ ec.fhr }}:
+                  repeat:
+                    fhr: !list '[{% for h in range(0, 13, 6) %}"{{ "%03d" % h }}",{% endfor %} ]'
+                  trigger: "../jaigfs_forecast:release_f{{ ec.fhr }}"
+                  key-path: post.aigfs_post
+                  vars:
+                    FHR: "{{ ec.fhr }}"

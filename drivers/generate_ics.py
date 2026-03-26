@@ -8,14 +8,16 @@ import logging
 import re
 from functools import cache
 from pathlib import Path
-from subprocess import STDOUT, CalledProcessError, check_output
+from textwrap import dedent
 
 import xarray as xr
 from iotaa import Asset, collection, task
 from uwtools.api.config import get_yaml_config
-from uwtools.drivers.driver import DriverCycleBased
+from uwtools.api.driver import DriverCycleBased
 from uwtools.drivers.stager import FileStager
-from uwtools.logging import INDENT, log
+from uwtools.scheduler import JobScheduler
+from uwtools.utils.file import writable
+from uwtools.utils.processing import run_shell_cmd
 
 
 class GenICS(DriverCycleBased, FileStager):
@@ -26,12 +28,18 @@ class GenICS(DriverCycleBased, FileStager):
     # Tasks
 
     @collection
-    def wgrib2_tasks(self, threads=2):
+    def provisioned_rundir(self):
         """
-        Map wgrib2 executions to tasks to extract variables at levels.
+        Run directory provisioned with all required content.
         """
-        yield "wgrib2 tasks"
-        yield [self._single_shell_command(cmd) for cmd in self._wgrib2_commands()]
+        yield self.taskname("provisioned run directory")
+        required = [
+            self.files_copied(),
+            self.files_hardlinked(),
+            self.files_linked(),
+            self.merged_netcdf_files(),
+        ]
+        yield required
 
     @task
     def merged_netcdf_files(self):
@@ -106,27 +114,12 @@ class GenICS(DriverCycleBased, FileStager):
         ds.to_netcdf(path)
 
     @collection
-    def provisioned_rundir(self):
+    def wgrib2_tasks(self, threads=2):
         """
-        Run directory provisioned with all required content.
+        Map wgrib2 executions to tasks to extract variables at levels.
         """
-        yield self.taskname("provisioned run directory")
-        required = [
-            self.files_copied(),
-            self.files_hardlinked(),
-            self.files_linked(),
-            self.merged_netcdf_files(),
-        ]
-        yield required
-
-
-
-    @classmethod
-    def driver_name(cls) -> str:
-        """
-        Returns the name of this driver.
-        """
-        return "aigfs_ics"
+        yield "wgrib2 tasks"
+        yield [self._single_shell_command(cmd) for cmd in self._wgrib2_commands()]
 
     @task
     def _single_shell_command(self, cmd: str):
@@ -140,6 +133,104 @@ class GenICS(DriverCycleBased, FileStager):
         yield [self.files_copied(), self.files_hardlinked(), self.files_linked()]
         run_shell_cmd(cmd=cmd, cwd=self.rundir, taskname=taskname)
 
+    @task
+    def ecflow_script(self):
+        """
+        The ecFlow script.
+        """
+        path = self._ecflowscript_path
+        yield self.taskname(path.name)
+        yield Asset(path, path.is_file)
+        yield None
+        self._write_ecflowscript(path)
+
+    def _write_ecflowscript(
+        self, path: Path, envvars: dict[str, str] | None = None
+    ) -> None:
+        """
+        Write the ecFlow script.
+        """
+        envvars = envvars or {}
+        cmd = self.config.get("execution", {}).get("jobcmd")
+        es = self._ecflowscript(
+            envcmds=self.config.get("execution", {}).get("envcmds", []),
+            envvars=envvars,
+            execution=[cmd],
+            scheduler=self._scheduler,
+        )
+        with writable(path) as f:
+            print(es, file=f)
+
+    def _ecflowscript(
+        self,
+        execution: list[str],
+        envcmds: list[str] | None = None,
+        envvars: dict[str, str] | None = None,
+        scheduler: JobScheduler | None = None,
+    ) -> str:
+        """
+        Return a driver runscript.
+
+        :param execution: Statements to execute.
+        :param envcmds: Shell commands to set up runtime environment.
+        :param envvars: Environment variables to set in runtime environment.
+        :param scheduler: A job-scheduler object.
+        """
+        template = """
+        {directives}
+
+        model=%MODEL%
+
+        %include <head.h>
+        %include <envir-p1.h>
+
+        {envcmds}
+
+        {envvars}
+
+        {execution}
+        if [[ $? -ne 0 ]]; then
+           ecflow_client --msg="***JOB ${ECF_NAME} ERROR RUNNING J-SCRIPT ***"
+           ecflow_client --abort
+           exit 1
+        fi
+
+        %include <tail.h>
+
+        %manual
+        {manual}
+        %end
+        """
+        directives = scheduler.directives if scheduler else ""
+        initcmds = scheduler.initcmds if scheduler else []
+        rs = dedent(template).format(
+            directives="\n".join(directives),
+            envcmds="\n".join(envcmds or []),
+            envvars="\n".join([f"export {k}={v}" for k, v in (envvars or {}).items()]),
+            execution="\n".join([*initcmds, *execution]),
+            manual=self._manual,
+            ECF_NAME="ECF_NAME",
+        )
+        return re.sub(r"\n\n\n+", "\n\n", rs.strip())
+
+    @property
+    def _ecflowscript_path(self):
+        return self.rundir / f"{self.driver_name()}.ecf"
+
+    # Public helper methods
+
+    @classmethod
+    def driver_name(cls) -> str:
+        """
+        Returns the name of this driver.
+        """
+        return "aigfs_ics"
+
+    # Private helper methods
+
+    @property
+    def _manual(self):
+        return "PURPOSE: Prepare data for running a machine learning model with global inputs"
 
     @cache
     def _wgrib2_commands(self):
@@ -186,52 +277,3 @@ class GenICS(DriverCycleBased, FileStager):
                         f"wgrib2 -nc_nlev {num_levs} {grib_file} -match '{variable}' -match '{level}' -netcdf {nc_file}"
                     )
         return wgrib2_commands
-
-
-def run_shell_cmd(
-    cmd: str,
-    cwd: Path | str | None = None,
-    env: dict[str, str] | None = None,
-    log_output: bool | None = False,
-    taskname: str | None = None,
-) -> tuple[bool, str]:
-    """
-    Run a command in a shell.
-
-    :param cmd: The command to run.
-    :param cwd: Change to this directory before running cmd.
-    :param env: Environment variables to set before running cmd.
-    :param log_output: Log output from successful cmd? (Error output is always logged.)
-    :param taskname: Name of task executing this command, for logging.
-    :return: A result object providing combined stderr/stdout output and success values.
-    """
-    pre = f"{taskname}: " if taskname else ""
-    msg = f"%sRunning: {cmd}"
-    if cwd:
-        msg += f" in {cwd}"
-    if env:
-        kvpairs = " ".join(f"{k}={v}" for k, v in env.items())
-        msg += f" with environment variables {kvpairs}"
-    log.info(msg, pre)
-    try:
-        output = check_output(
-            cmd,
-            cwd=cwd,
-            encoding="utf=8",
-            env=env,
-            shell=True,
-            stderr=STDOUT,
-            text=True,
-        )
-        logfunc = log.info
-        success = True
-    except CalledProcessError as e:
-        output = e.output
-        log.error("%sFailed with status: %s", pre, e.returncode)
-        logfunc = log.error
-        success = False
-    if output and (log_output or not success):
-        logfunc("%sOutput:", pre)
-        for line in output.split("\n"):
-            logfunc("%s%s%s", pre, INDENT, line)
-    return success, output

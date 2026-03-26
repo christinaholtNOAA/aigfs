@@ -52,6 +52,7 @@ class GraphCastModel(DriverCycleBased):
             start_date=pd.to_datetime(ds.datetime.values[0][-1]),
             case_name="aigfs",
             json_path=self.config["json_path"],
+            done_signal="some string to execute",
         )
         inputs, targets, forcings = itfs.ref
         diffs_stddev, mean, stddev = norm_stats.ref
@@ -116,8 +117,10 @@ class GraphCastModel(DriverCycleBased):
         ics_path = self.config["ics_path"]
         yield file(ics_path)
         fcst_length = self.config["forecast_length"]
+        fcst_freq = self.config["forecast_freq"]
         src = xr.load_dataset(ics_path)
-        src = _adjust_time(src, fcst_length)
+        fcst_steps = fcst_length // fcst_freq
+        src = _adjust_time(src, fcst_steps)
         ds.update(src)
         ds.attrs.update(src.attrs)
 
@@ -127,6 +130,7 @@ class GraphCastModel(DriverCycleBased):
         The input for GraphCast.
         """
         fcst_length = self.config["forecast_length"]
+        fcst_freq = self.config["forecast_freq"]
         data = []
         yield "inputs, targets, and forcings"
         yield Asset(data, lambda: bool(data))
@@ -134,7 +138,7 @@ class GraphCastModel(DriverCycleBased):
         data.extend(
             data_utils.extract_inputs_targets_forcings(
                 self.initial_conditions().ref,
-                target_lead_times=slice("6h", f"{fcst_length * 6}h"),
+                target_lead_times=slice(f"{fcst_freq}h", f"{fcst_length}h"),
                 **dataclasses.asdict(self.model_weights().ref[0].task_config),
             )
         )
@@ -215,11 +219,11 @@ def run_forward(
     )
 
 
-def _adjust_time(ds, fcst_length):
-    if (fcst_length + 2 - len(ds["time"])) > 0:
+def _adjust_time(ds, fcst_steps):
+    if (fcst_steps + 2 - len(ds["time"])) > 0:
         logging.info("Updating dataset to account for forecast length.")
         new_times = np.asarray(
-            [timedelta(hours=6) * f for f in range(fcst_length + 2)]
+            [timedelta(hours=6) * f for f in range(fcst_steps + 2)]
         ).astype("timedelta64")
         starttime = ds["datetime"][0][0].astype("datetime64[s]")
         new_datetimes = starttime.values + new_times
